@@ -211,10 +211,11 @@ keeps polling and reloads when the service answers.
 | Subdomain | What the CGI starts | Notes |
 |---|---|---|
 | `filezilla` | container `filezilla` (stack `download`) | |
+| `calibre` | container `calibre-web` (stack `media-automation`) | `restart: "no"`: the stack's health monitor restarts stopped containers with any other policy, which would undo the on-demand stop. Stays down after a NAS reboot until somebody opens it. `calibre_manager add --restart-web` only restarts it when it is running |
 | `jdownloader` | container `jdownloader2` (stack `download`) | |
 | `iventoy` | **stack** `pxe` (iVentoy + its nginx front `iventoy-web`) | an inactive stack has no containers (Portainer removes them on stop), so the whole stack is started; PXE then starts by itself in ~3 s. **PXE boot only works while the stack is running**, i.e. after the UI has been opened. `docker_manager stack update/redeploy pxe` keep it stopped (`--start` to keep it running). Details: *iVentoy (PXE)* below |
 
-- **Allowlist:** `start_<subdomain>=container:<name>|stack:<name>` in `wol.conf` (the three above are built in).
+- **Allowlist:** `start_<subdomain>=container:<name>|stack:<name>` in `wol.conf` (the four above are built in).
   Anything else answers `404` and the loading screen stops trying — so e.g. `radarr` can never be started this way.
   `502` means Portainer is not up yet (the NAS has just booted); the page retries every 30 s.
 - **Idempotent:** an already running container / active stack answers `{"state": "running"}` and nothing is touched.
@@ -227,7 +228,7 @@ keeps polling and reloads when the service answers.
 - **No automatic stop:** nothing stops these services when they are idle; stop them by hand
   (`docker_manager.py stop filezilla`, `stack stop iventoy`) or add your own idle job. Do not add a service to the
   allowlist unless it is safe for anyone on the LAN to start it.
-- **Stay stopped:** `filezilla` and `jdownloader2` are under the compose profile `on-demand` in the `download` stack, so
+- **Stay stopped:** `filezilla`, `jdownloader2` and `calibre-web` are under the compose profile `on-demand` in the `download` stack, so
   `stack update` / `stack redeploy` / `docker_manager update -a` never start them (`compose up` without profiles skips
   them) — verified. Without the profile `compose up` started them a few seconds after every stack update. To refresh
   their image use `docker_manager recreate <name> --pull` (compose does not update profiled services).

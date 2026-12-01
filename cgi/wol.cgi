@@ -42,7 +42,7 @@ in the same format as ~/.tommyq/wol.conf used by the `wol` helper:
   lan_cidr=192.168.2.0/24   # default; comma-separated list allowed
   start_<svc>=container:<name> | stack:<name>
                             # on-demand services (allowlist for ?start=<svc>, <svc> = the
-                            # subdomain). Defaults: iventoy, jdownloader, filezilla.
+                            # subdomain). Defaults: iventoy, jdownloader, filezilla, calibre.
   portainer_conf=/srv/tommyq/config/portainer.toml   # default; copy of ~/.tommyq/portainer.toml
                             # ([portainer] url / username / password / endpoint_id)
 
@@ -77,6 +77,7 @@ DEFAULTS = {
     "start_iventoy": "stack:pxe",          # iVentoy + its nginx front (tommyq-docker stacks/pxe.yml)
     "start_jdownloader": "container:jdownloader2",
     "start_filezilla": "container:filezilla",
+    "start_calibre": "container:calibre-web",   # media-automation stack, profile on-demand
     "portainer_conf": "/srv/tommyq/config/portainer.toml",
 }
 
