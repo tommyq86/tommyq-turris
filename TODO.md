@@ -6,4 +6,4 @@
 
 ## 2. Calibre Start on Demand
 - **Popis:** Calibre běží trvale nebo potřebuje manuální spuštění.
-- **Požadavek:** Implementovat automatické spouštění Calibre na vyžádání (start on demand).
+- **Požadavek:** Implementovat automatické spouštění Calibre na vyžádání (start on demand) pomocí docker_manager.py/API z tommyq-python
