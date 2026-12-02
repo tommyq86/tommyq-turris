@@ -62,6 +62,15 @@ This repo only installs the lighttpd modules the sport config relies on (via `de
 
 **Note:** DNS configuration is managed via Knot Resolver (`/etc/kresd/custom.conf`). Local domains (`*.tommyq.cz`) resolve to `192.168.2.1`.
 
+**Ad blocking** is done at the upstream resolver, not locally (the router is short on RAM): the active
+upstream profile is `resolver.common.forward_custom` — `52_dns4eu_noads` (DNS4EU "Protective + ad
+blocking", DNS-over-TLS, `noads.joindns4.eu`) when filtering is on, `00_odvr-cznic` (CZ.NIC, no
+filtering) when off. Both profiles ship with TurrisOS in `/etc/resolver/dns_servers/` (the hostname
+must match the server certificate — a made-up name like `protective-adblocking.joindns4.eu` is
+rejected by the TLS check). The switch is the *AdBlock* device in the
+[assistant](https://github.com/tommyq86/tommyq-assistant) (Google Home / `smarthome_manager`), or by hand:
+`uci set resolver.common.forward_custom='52_dns4eu_noads'; uci commit resolver; /etc/init.d/resolver restart`.
+
 ## Deployment
 
 ### Selective deployment (recommended)
