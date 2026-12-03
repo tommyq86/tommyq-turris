@@ -151,6 +151,7 @@ All services are available via HTTPS with Cloudflare Origin CA certificate:
 - `https://sport.tommyq.cz/garage/` - Bike garage
 - `https://portainer.tommyq.cz` - Docker management
 - `https://actual.tommyq.cz` - Accounting
+- `https://grocy.tommyq.cz` - Grocy (household / stock management, NAS port 9111)
 - `https://dozzle.tommyq.cz` - Docker logs viewer
 - `https://radarr.tommyq.cz` - Movies
 - `https://sonarr.tommyq.cz` - TV Shows
