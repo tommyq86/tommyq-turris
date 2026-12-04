@@ -241,7 +241,9 @@ if has_component lighttpd; then
     install_lighttpd_modules proxy redirect alias openssl auth authn_pam cgi setenv
 
     # Disable conflicting Turris configs
-    ssh_exec "cd /etc/lighttpd/conf.d && for f in 50-turris-auth.conf 80-*.conf; do [ -f \$f ] && [ ! -f \$f.disabled ] && mv \$f \$f.disabled; done || true"
+    # mv -f: after a TurrisOS update the stock file is back next to an older *.disabled copy; it must
+    # be parked again, otherwise lighttpd fails on var.turris_auth_scriptname (see post-update-restore.sh).
+    ssh_exec "cd /etc/lighttpd/conf.d && for f in 50-turris-auth.conf 80-*.conf; do [ -f \$f ] && mv -f \$f \$f.disabled; done || true"
 
     # Loading screen for NAS-hosted services (server.errorfile-prefix points here):
     # the same page answers 500, 502, 503 and 504.
@@ -321,6 +323,14 @@ if has_component scripts; then
 
     update_cron "srv-mount-check" \
         "*/5 * * * * /root/scripts/srv-mount-check.sh >/dev/null 2>&1"
+
+    # TurrisOS updater hook: after every (also the automatic) update it runs
+    # post-update-restore.sh, which re-applies what the update undoes (stock lighttpd configs that
+    # keep lighttpd from starting, the kresd init patch). 60_ = before the 95_schnapps snapshot.
+    echo "  updater hook -> /etc/updater/hook_postupdate/60_tommyq.sh"
+    ensure_dir "/etc/updater/hook_postupdate"
+    scp_to "$SCRIPT_DIR/system/updater-hook-postupdate.sh" "/etc/updater/hook_postupdate/60_tommyq.sh"
+    ssh_exec "chmod +x /etc/updater/hook_postupdate/60_tommyq.sh"
 
     echo "  ✓ Scripts deployed"
     echo ""

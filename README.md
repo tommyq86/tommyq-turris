@@ -46,7 +46,8 @@ Configuration and scripts for Turris MOX router.
 │   ├── dnsmasq-local-domains.conf.example  # Dnsmasq local domain resolution (copy, git-ignored)
 │   ├── hosts.example          # Custom hosts file (copy to hosts, git-ignored)
 │   ├── dnsmasq.conf.example   # DNS configuration (legacy reference)
-│   └── no-foris.lua           # Updater config - disable Foris web interface
+│   ├── no-foris.lua           # Updater config - disable Foris web interface
+│   └── updater-hook-postupdate.sh  # TurrisOS updater hook → /etc/updater/hook_postupdate/60_tommyq.sh
 └── docs/
     └── setup.md               # Setup documentation
 ```
@@ -82,7 +83,8 @@ rejected by the TLS check). The switch is the *AdBlock* device in the
 Components:
 - `lighttpd` — modules (auto-installed via opkg), configs, reverse proxy, loading screen for NAS services
   (`errors/` → `/srv/tommyq/errors/`); restarts lighttpd
-- `scripts` — shell scripts to `/srv/tommyq/scripts/` (+ memory monitor, kresd-watchdog, new-device-alert, srv-mount-check cron)
+- `scripts` — shell scripts to `/srv/tommyq/scripts/` (+ memory monitor, kresd-watchdog, new-device-alert, srv-mount-check cron,
+  and the TurrisOS updater post-update hook `/etc/updater/hook_postupdate/60_tommyq.sh`)
 - `dashboard` — web dashboard (`/www/tommyq/`)
 - `cgi` — dashboard CGI to `/srv/tommyq/cgi/` (+ `~/.tommyq/wol.conf` → `/srv/tommyq/config/wol.conf`)
 - `system` — DNS, kresd, dnsmasq, hosts, CA cert, kresd init script fix (restarts DNS services)
@@ -367,6 +369,40 @@ ssh turris '/srv/tommyq/scripts/post-update-restore.sh'
 # If configuration is missing:
 cd ~/Systém/tommyq-turris && ./deploy.sh
 ```
+
+What the script does (and why it matters): an update re-installs stock files that undo our customisations.
+- **lighttpd:** the stock `80-*.conf` (diagnostics, snapshots) and `50-turris-auth.conf` need Turris' own
+  web authentication (`var.turris_auth_scriptname`), which is disabled here on purpose. With them active
+  lighttpd **does not start** — the whole web (dashboard, proxies, sport) is down, and it would not come
+  back after the reboot the updater asks for either. This happened on 9.1.5 → 9.1.6 (2026-12-04: the
+  package post-install logged `lighttpd.conf validation failed`). The script parks those files again
+  (`*.disabled`), validates the config (`lighttpd -t`) and (re)starts lighttpd. `deploy.sh lighttpd` does the
+  same (it overwrites an older `*.disabled` copy).
+- **Knot Resolver:** a `knot-resolver` upgrade replaces `/etc/init.d/kresd` and drops our patch (empty line
+  in `hints.tmp`); the script re-applies it and checks that DNS answers.
+- Also: tommyq lighttpd configs present, assistant service, scripts dir, CA cert, service status.
+
+Run it **right after the update and again after the reboot**. The router updates itself too
+(`/etc/cron.d/updater`, autorun with approvals), so if the web is down after an update, run this first.
+
+**Automatic: updater hook.** Because updates can run unattended, `deploy.sh scripts` also installs
+`system/updater-hook-postupdate.sh` as `/etc/updater/hook_postupdate/60_tommyq.sh`. TurrisOS runs
+everything in that directory at the end of every update (manual `pkgupdate` or automatic), so the hook
+calls `post-update-restore.sh` by itself — the lighttpd configs are parked, the kresd patch re-applied and
+lighttpd (re)started before anybody notices. Details:
+- Named `60_` so it runs **before** `95_schnapps.sh`: the automatic post-update snapshot already holds the
+  fixed state.
+- Output goes to the updater's console and to syslog (`logread | grep tommyq-postupdate`).
+- It never fails or hangs the update (`exit 0`, the script is wrapped in `timeout 120`) and does nothing
+  for other roots (`[ "$ROOT_DIR" = "/" ] || exit 0`, like the stock hooks).
+- If `post-update-restore.sh` is missing (e.g. `/srv`, the USB drive, is not mounted), a minimal fallback
+  only parks the stock lighttpd configs and restarts lighttpd.
+- Verified 2026-12-04 on the router by re-activating the stock `80-*.conf` (lighttpd config invalid) and
+  running the hook the way the updater does (`ROOT_DIR=/`): main branch, fallback branch and the
+  `ROOT_DIR` guard all behave as described. It has **not** been exercised by a real update yet — after the
+  next update check `logread | grep tommyq-postupdate`.
+- The hook directory belongs to the updater package; our file lives next to the stock ones and is not
+  removed by updates. Remove it with `rm /etc/updater/hook_postupdate/60_tommyq.sh`.
 
 ### Configuration Backup
 
