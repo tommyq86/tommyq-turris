@@ -403,7 +403,10 @@ if has_component system; then
     done
     ensure_dir "/etc/updater/conf.d /etc/kresd"
 
-    scp_to "$SCRIPT_DIR/system/no-foris.lua" "/etc/updater/conf.d/"
+    # All our updater customisations (packages added / removed) live in one file; the former
+    # no-foris.lua is replaced by it.
+    scp_to "$SCRIPT_DIR/system/tommyq.lua" "/etc/updater/conf.d/tommyq.lua"
+    ssh_exec "rm -f /etc/updater/conf.d/no-foris.lua"
     echo "  ✓ Updater config"
 
     scp_to "$SCRIPT_DIR/system/kresd-custom.conf" "/etc/kresd/custom.conf"
