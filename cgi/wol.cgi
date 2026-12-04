@@ -25,10 +25,11 @@ Access: LAN only (REMOTE_ADDR must be inside `lan_cidr`). From anywhere else the
 CGI answers 403 and the dashboard falls back to a plain link. A POST also needs
 an Origin of tommyq.cz / *.tommyq.cz (when the browser sends one).
 
-CORS: none is set here. TurrisOS (90-turris-root.conf) already adds
-`Access-Control-Allow-Origin: *` to every response, which is enough for the
-simple GET/POST requests used by sport.tommyq.cz; a second header from the CGI
-would make browsers reject the response (duplicate ACAO).
+CORS: none is set here, lighttpd adds `Access-Control-Allow-Origin: *` for this CGI
+(99-tommyq-00-base.conf, `set-response-header`). It was TurrisOS' global header up to 9.1.5
+(turris-webapps) and disappeared in 9.1.6. The simple GET/POST requests of the loading screen
+and sport.tommyq.cz need nothing more; a second header from the CGI would make browsers
+reject the response (duplicate ACAO).
 
 Config: /srv/tommyq/config/wol.conf (override with $WOL_CONF), `key=value` lines
 in the same format as ~/.tommyq/wol.conf used by the `wol` helper:

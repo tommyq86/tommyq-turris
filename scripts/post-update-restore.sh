@@ -72,6 +72,16 @@ fi
 echo -e "\n3. lighttpd..."
 if lighttpd -t -f /etc/lighttpd/lighttpd.conf >/dev/null 2>&1; then
     echo "  ✓ configuration valid"
+    # Directives of modules that are not installed are only warnings (lighttpd ignores them and
+    # starts) - e.g. an update that dropped lighttpd-mod-auth silently disabled auth.require.
+    keys=$(lighttpd -tt -f /etc/lighttpd/lighttpd.conf 2>&1 | grep -o "unknown config-key: [^ ]*" | sort -u)
+    if [ -n "$keys" ]; then
+        echo "  ⚠ directives of missing modules (IGNORED by lighttpd):"
+        echo "$keys" | sed "s/^/      /"
+        echo "    Fix: cd ~/Systém/tommyq-turris && ./deploy.sh lighttpd   (installs the modules), and check system/tommyq.lua"
+    else
+        echo "  ✓ all directives known (modules present)"
+    fi
     if [ "$CHANGED" -eq 1 ] || ! pidof lighttpd >/dev/null; then
         /etc/init.d/lighttpd enable
         /etc/init.d/lighttpd restart >/dev/null 2>&1
@@ -87,7 +97,7 @@ fi
 # 4. Our lighttpd configs (deployed by `deploy.sh lighttpd`; 30-sport by tommyq-sport/deploy.sh).
 echo -e "\n4. Checking tommyq lighttpd configs..."
 MISSING=0
-for conf in 49-tommyq-no-auth.conf 99-tommyq-00-base.conf 99-tommyq-10-media.conf 99-tommyq-20-tools.conf 99-tommyq-30-sport.conf; do
+for conf in 99-tommyq-00-base.conf 99-tommyq-10-media.conf 99-tommyq-20-tools.conf 99-tommyq-30-sport.conf; do
     if [ ! -f "$CONFD/$conf" ]; then
         echo "  ⚠ Missing: $conf"
         MISSING=1

@@ -18,7 +18,6 @@ Configuration and scripts for Turris MOX router.
 ├── deploy.sh                  # Main deployment script
 ├── lighttpd/
 │   ├── configs/
-│   │   ├── 49-tommyq-no-auth.conf          # Disable Turris auth for tommyq.cz
 │   │   ├── 99-tommyq-00-base.conf          # Base domain, HTTP redirect, SmartHome proxy, sport redirects, /cgi/ alias, loading screen for NAS services
 │   │   ├── 99-tommyq-10-media.conf         # Media Services (Plex, Seerr, *arr, Calibre-Web, Audiobookshelf)
 │   │   └── 99-tommyq-20-tools.conf         # Tools & Downloading (DSM, qBit, etc.)
@@ -46,7 +45,7 @@ Configuration and scripts for Turris MOX router.
 │   ├── dnsmasq-local-domains.conf.example  # Dnsmasq local domain resolution (copy, git-ignored)
 │   ├── hosts.example          # Custom hosts file (copy to hosts, git-ignored)
 │   ├── dnsmasq.conf.example   # DNS configuration (legacy reference)
-│   ├── no-foris.lua           # Updater config - disable Foris web interface
+│   ├── tommyq.lua             # Updater config: packages we add / remove (→ /etc/updater/conf.d/tommyq.lua)
 │   └── updater-hook-postupdate.sh  # TurrisOS updater hook → /etc/updater/hook_postupdate/60_tommyq.sh
 └── docs/
     └── setup.md               # Setup documentation
@@ -88,6 +87,7 @@ Components:
 - `dashboard` — web dashboard (`/www/tommyq/`)
 - `cgi` — dashboard CGI to `/srv/tommyq/cgi/` (+ `~/.tommyq/wol.conf` → `/srv/tommyq/config/wol.conf`)
 - `system` — DNS, kresd, dnsmasq, hosts, CA cert, kresd init script fix (restarts DNS services)
+  (also installs the updater package list `tommyq.lua`, see *Updater: packages we add / remove*)
 
 The sport service (activity, planner, garage) is deployed separately from
 [tommyq-sport](https://github.com/tommyq86/tommyq-sport): `~/Systém/tommyq-sport/deploy.sh`.
@@ -252,8 +252,10 @@ in the Portainer **stack environment**, not in compose text — see *Stack envir
 [tommyq-python README](https://github.com/tommyq86/tommyq-python) (`docker_manager.py stack update -e`).
 
 - **LAN only** (`lan_cidr`, default `192.168.2.0/24`); other callers get 403. A POST also
-  needs an `Origin` of `tommyq.cz` / `*.tommyq.cz`. CORS comes from TurrisOS' global
-  `Access-Control-Allow-Origin: *` (the CGI adds none — a second header would break it).
+  needs an `Origin` of `tommyq.cz` / `*.tommyq.cz`. CORS (`Access-Control-Allow-Origin: *`) is set by
+  lighttpd for `/cgi/wol.cgi` only (`99-tommyq-00-base.conf`, `set-response-header`); the CGI adds none —
+  a second header would break it. TurrisOS used to add it globally (turris-webapps ≤ 9.1.5) and dropped it
+  in 9.1.6, which silently broke the loading screen's wake-up and the planner button until it was set here.
 - The packet goes to the **directed broadcast** `192.168.2.255`, not `255.255.255.255`: on
   the router the latter follows the default route and leaves via the WAN port (verified
   with `tcpdump`), so the NAS would never receive it.
@@ -399,10 +401,41 @@ lighttpd (re)started before anybody notices. Details:
   only parks the stock lighttpd configs and restarts lighttpd.
 - Verified 2026-12-04 on the router by re-activating the stock `80-*.conf` (lighttpd config invalid) and
   running the hook the way the updater does (`ROOT_DIR=/`): main branch, fallback branch and the
-  `ROOT_DIR` guard all behave as described. It has **not** been exercised by a real update yet — after the
-  next update check `logread | grep tommyq-postupdate`.
+  `ROOT_DIR` guard all behave as described. First real run: 2026-12-04, `pkgupdate --batch` that applied
+  `tommyq.lua` — the hook ran between `20_update_alternatives.sh` and `95_schnapps.sh` as intended.
+  Note: it restarts lighttpd only when it parked a config or lighttpd is down; after an update that
+  (re)installs lighttpd modules run `/etc/init.d/lighttpd restart` so the running server loads them.
 - The hook directory belongs to the updater package; our file lives next to the stock ones and is not
   removed by updates. Remove it with `rm /etc/updater/hook_postupdate/60_tommyq.sh`.
+
+### Updater: packages we add / remove
+
+`system/tommyq.lua` is the only place where our changes to the TurrisOS package set live
+(`deploy.sh system` installs it as `/etc/updater/conf.d/tommyq.lua` and removes the former
+`no-foris.lua`). It is applied by every update, also the automatic ones. Removed packages
+make the update log warn `Request not satisfied to install package: …` — expected.
+
+| | Packages | Why |
+|---|---|---|
+| `Install` | `etherwake` | `wol` helper |
+| `Install` | `lighttpd-mod-{alias,auth,authn_pam,cgi,openssl,proxy,redirect,setenv}` | modules our configs use (same list as `install_lighttpd_modules` in `deploy.sh`). The updater keeps a package only while something requests it — `auth` / `authn_pam` / `libpam` were only dependencies of the Turris web UIs, so removing those took them too (2026-12-04: the sport admin PAM fallback was silently ignored, `auth.require` → *unknown config-key*). Requested explicitly since |
+| `Uninstall` | `foris-controller`, `foris-ws`, `reforis` | reForis is not used (dashboard + SSH + assistant) |
+| `Uninstall` | `turris-diagnostics-web`, `turris-snapshots-web`, `turris-webapps-luci` | their `80-*.conf` need Turris web auth (disabled here): with them installed lighttpd does not start after an update. Nothing depends on them; the CLI tools (`schnapps`, `turris-diagnostics`) stay |
+| **keep** | `turris-webapps` | owns `90-turris-root.conf` → lighttpd runs as **root** (`server.username := ""`); the CGIs (a 0600 Portainer file) and the proxies rely on it |
+| optional | LuCI (`luci*`, `rpcd-mod-luci`, `liblucihttp*`) | commented out in the file. LuCI is unusable here anyway (`80-luci.conf` parked, `/cgi-bin/luci` is not executed — it returns the script's source). Untested |
+
+Applied 2026-12-04 (`pkgupdate --batch`): removed the three web UIs plus their dependencies `turris-bootstrap-theme`,
+`lighttpd-mod-fastcgi`, `libpam`, `lighttpd-mod-auth`, `lighttpd-mod-authn_pam`; the last three came back with the
+explicit `Install` on the next run. `49-tommyq-no-auth.conf` (it reset `fastcgi.server` against the Turris web
+auth of reForis) was removed then — without mod_fastcgi it only caused a misleading *unknown config-key* warning.
+Now `lighttpd -tt` must print **no** *unknown config-key* at all; one means a module our config needs is missing.
+`deploy.sh lighttpd` (and tommyq-sport's `deploy.sh lighttpd`) fail on it, `post-update-restore.sh` / the updater
+hook warn about it — plain `lighttpd -t` would not notice (it only checks the syntax).
+
+Checked with `opkg whatdepends` / `opkg files` on 9.1.6. Apply a change with `pkgupdate --batch` on the router
+(a pre-update snapshot is taken automatically; roll back with `schnapps rollback`), then run
+`post-update-restore.sh`. When changing the list, look for packages that own files our config uses
+(`opkg search <file>`) — that is how `turris-webapps` turned out to be required.
 
 ### Configuration Backup
 
