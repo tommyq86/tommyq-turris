@@ -70,6 +70,9 @@ must match the server certificate — a made-up name like `protective-adblocking
 rejected by the TLS check). The switch is the *AdBlock* device in the
 [assistant](https://github.com/tommyq86/tommyq-assistant) (Google Home / `smarthome_manager`), or by hand:
 `uci set resolver.common.forward_custom='52_dns4eu_noads'; uci commit resolver; /etc/init.d/resolver restart`.
+`turris_manager adblock upstream adguard|dns4eu|cznic` (tommyq-python) does the same with a DNS check and rollback;
+for AdGuard (`dns.adguard.com`, DoT) it first writes the profile `/etc/resolver/dns_servers/60_adguard.conf`, which
+TurrisOS does not ship. The assistant's AdBlock device knows only `52_dns4eu_noads` / `00_odvr-cznic`.
 
 ## Deployment
 
@@ -439,7 +442,9 @@ Checked with `opkg whatdepends` / `opkg files` on 9.1.6. Apply a change with `pk
 
 ### Port forwarding (firewall)
 
-Router UCI `firewall` redirects (WAN → LAN). Not deployed from the repo, kept in `/etc/config/firewall`:
+Router UCI `firewall` redirects (WAN → LAN). Not deployed from the repo, kept in `/etc/config/firewall`. Managed with
+`turris_manager firewall` from tommyq-python (`status`, `forward`, `open`, `disable`, `remove`; each change is checked
+and rolled back automatically unless confirmed):
 
 | Name | WAN port | → | Notes |
 |---|---|---|---|
