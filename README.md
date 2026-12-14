@@ -20,7 +20,7 @@ Configuration and scripts for Turris MOX router.
 │   ├── configs/
 │   │   ├── 99-tommyq-00-base.conf          # Base domain, HTTP redirect, SmartHome proxy, sport redirects, /cgi/ alias, loading screen for NAS services
 │   │   ├── 99-tommyq-10-media.conf         # Media Services (Plex, Seerr, *arr, Calibre-Web, Audiobookshelf)
-│   │   └── 99-tommyq-20-tools.conf         # Tools & Downloading (DSM, File Station, qBit, etc.)
+│   │   └── 99-tommyq-20-tools.conf         # Tools & Downloading (DSM, File Station, Drive, qBit, etc.)
 │   └── deploy-lighttpd.sh              # Lighttpd-only deployment
 ├── www/                       # Services dashboard (deployed to /www/tommyq/)
 │   ├── index.html             # Dashboard page (service icons via dashboard-icons + Iconify MDI CDN)
@@ -173,6 +173,8 @@ All services are available via HTTPS with Cloudflare Origin CA certificate:
 - `https://plex.tommyq.cz` - Media server
 - `https://dsm.tommyq.cz` - Synology DSM
 - `https://file.tommyq.cz` - Synology File Station (the NAS, port 7000)
+- `https://drive.tommyq.cz` - Synology Drive web portal (the NAS, port 10002). The Drive sync clients use the NAS's own
+  port `6690` (not HTTP, not proxied): in the LAN enter the NAS address in the client, not `drive.tommyq.cz` (resolves to the router)
 - `https://iventoy.tommyq.cz` - iVentoy (PXE boot, on the NAS; WebUI via nginx sidecar on port 26001 → 26000; on demand)
 - `https://photos.tommyq.cz` - Synology Photos (the NAS, port 5080)
 
