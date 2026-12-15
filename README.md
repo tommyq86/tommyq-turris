@@ -158,10 +158,6 @@ All services are available via HTTPS with Cloudflare Origin CA certificate:
 - `https://actual.tommyq.cz` - Accounting
 - `https://grocy.tommyq.cz` - Grocy (household / stock management, NAS port 9111)
 - `https://dozzle.tommyq.cz` - Docker logs viewer
-- `https://radarr.tommyq.cz` - Movies
-- `https://sonarr.tommyq.cz` - TV Shows
-- `https://lidarr.tommyq.cz` - Music
-- `https://seerr.tommyq.cz` - Media requests
 - `https://prowlarr.tommyq.cz` - Indexer management
 - `https://holyarrs.tommyq.cz` - HollyArrs (the NAS, port 6262)
 - `https://calibre.tommyq.cz` - Calibre-Web (e-knihy, port 8083)
@@ -180,11 +176,10 @@ All services are available via HTTPS with Cloudflare Origin CA certificate:
 
 ### Dashboard (`www/index.html`)
 
-HollyArrs replaced the *arr stack for requests/library management, so the tiles of **Radarr, Sonarr, Lidarr, Seerr**
-and **Download Station** are *commented out* in `www/index.html` (HTML comments, marked `Nahrazeno HollyArrs` /
-`Download Station skryta`). To bring one back, delete its `<!--` / `-->` lines and `./deploy.sh dashboard`.
-Only the tiles are hidden — the lighttpd proxies (`radarr.`, `sonarr.`, `lidarr.`, `seerr.`, `download.`) still exist,
-so bookmarks keep working. Prowlarr stays (HollyArrs does not replace it). iVentoy is in *Management*, HollyArrs in *Media*.
+HollyArrs replaced the *arr stack: Radarr, Sonarr, Lidarr and Seerr (containers, lighttpd proxies and tiles) were
+removed 2026-12-15. The **Download Station** tile is *commented out* in `www/index.html` (`Download Station skryta`);
+to bring it back, delete its `<!--` / `-->` lines and `./deploy.sh dashboard` (its `download.` proxy still exists).
+Prowlarr stays (HollyArrs does not replace it). iVentoy is in *Management*, HollyArrs in *Media*.
 
 ## Wake-on-LAN (the NAS) and the loading screen
 
@@ -234,7 +229,7 @@ keeps polling and reloads when the service answers.
 | `iventoy` | **stack** `pxe` (iVentoy + its nginx front `iventoy-web`) | an inactive stack has no containers (Portainer removes them on stop), so the whole stack is started; PXE then starts by itself in ~3 s. **PXE boot only works while the stack is running**, i.e. after the UI has been opened. `docker_manager stack update/redeploy pxe` keep it stopped (`--start` to keep it running). Details: *iVentoy (PXE)* below |
 
 - **Allowlist:** `start_<subdomain>=container:<name>|stack:<name>` in `wol.conf` (the four above are built in).
-  Anything else answers `404` and the loading screen stops trying — so e.g. `radarr` can never be started this way.
+  Anything else answers `404` and the loading screen stops trying — so e.g. `dozzle` can never be started this way.
   `502` means Portainer is not up yet (the NAS has just booted); the page retries every 30 s.
 - **Idempotent:** an already running container / active stack answers `{"state": "running"}` and nothing is touched.
 - **Credentials:** the CGI logs in to Portainer with `/srv/tommyq/config/portainer.toml` (`[portainer]` url, username,
