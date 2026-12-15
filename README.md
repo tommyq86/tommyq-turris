@@ -454,11 +454,13 @@ and rolled back automatically unless confirmed):
 | `qBittorrent` | `50000` tcp+udp | `192.168.2.4:50000` | BitTorrent, uTP and DHT all use this one port. The container publishes `50000/tcp+udp` (stack `download`) and `qBittorrent.conf` has `Session\Port=50000` — all three must match. |
 | `Plex` | `32400` tcp | `192.168.2.4:32400` | |
 | `DCS Server/Client` | `10308` | `192.168.2.3:10308` | |
-| `webproxy-http` | `80` | `192.168.2.1:8080` | |
 
 2026-12-13: the old `BT` (`16881/tcp`), `DHT` (`6881/udp`) and `DownloadStation` (`15801`) rules were removed — they
 were leftovers of Synology Download Station and pointed at ports nothing listened on (qBittorrent listened on 6881
 inside the container but only `50000` was published). Check with `nft list ruleset | grep 'dport 50000'` (counters).
+2026-12-15: `webproxy-http` (WAN `80` → router `:8080`, nothing listened there — a Sentinel minipot leftover, so plain
+HTTP from the internet failed) and the disabled `webproxy-https` (`443` → `:3443`) were removed. The router's own
+`80`/`443` (lighttpd) stay open from the WAN by the stock rules.
 
 ### Configuration Backup
 
