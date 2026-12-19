@@ -12,6 +12,12 @@ TURRIS_HOST="root@turris"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 COMPONENTS=()
 
+# Role -> host name (tommyq_host) and config file lookup (tommyq_conf: ~/.tommyq/<owner>/<file> or the old flat
+# ~/.tommyq/<file>). lib/ holds vendored copies of tommyq-bash/common/{config,hosts}.sh: edit them there and run
+# tommyq-python/system/sync_vendored.py.
+# shellcheck source=lib/hosts.sh
+source "$SCRIPT_DIR/lib/hosts.sh"
+
 # ------------------------------------------------------------
 # Logging & Helpers
 # ------------------------------------------------------------
@@ -35,19 +41,11 @@ ensure_dir() {
     ssh_exec "mkdir -p $1"
 }
 
-# Host name of the NAS: $NAS_HOST, else role "nas" in [hosts] of ~/.tommyq/config.toml
-# (TOMMYQ_CONFIG overrides the file), else nas.local. No machine name lives in the repo.
+# Host name of the NAS: $NAS_HOST, else role "nas" in [hosts] of ~/.tommyq/shared/hosts.toml (or the old config.toml;
+# TOMMYQ_CONFIG overrides the file), else nas.local. No machine name lives in the repo.
 nas_host() {
     if [[ -n "${NAS_HOST:-}" ]]; then echo "$NAS_HOST"; return; fi
-    python3 - <<'PY' 2>/dev/null || echo "nas.local"
-import os, tomllib
-path = os.path.expanduser(os.environ.get("TOMMYQ_CONFIG", "~/.tommyq/config.toml"))
-try:
-    with open(path, "rb") as f:
-        print(tomllib.load(f).get("hosts", {}).get("nas") or "nas.local")
-except OSError:
-    print("nas.local")
-PY
+    tommyq_host nas
 }
 
 install_python_module_if_missing() {
@@ -269,8 +267,8 @@ if has_component scripts; then
     # the router. Not in git: deployed from ~/.tommyq/backup.conf (see scripts/backup.conf.example).
     # Done BEFORE the scripts so the new script never runs without its config.
     ensure_dir "/srv/tommyq/config/"
-    if [ -f "$HOME/.tommyq/backup.conf" ]; then
-        scp_to "$HOME/.tommyq/backup.conf" "/srv/tommyq/config/backup.conf"
+    if [ -f "$(tommyq_conf backup.conf)" ]; then
+        scp_to "$(tommyq_conf backup.conf)" "/srv/tommyq/config/backup.conf"
         ssh_exec "chmod 600 /srv/tommyq/config/backup.conf"
         echo "  backup.conf"
     elif ! ssh_exec "test -f /srv/tommyq/config/backup.conf"; then
@@ -357,8 +355,8 @@ if has_component cgi; then
     done
     # wol.cgi reads the MAC and address of the NAS (nas=, nas_ip=) from wol.conf — same
     # `name=MAC` format as the `wol` helper. Kept out of git: deployed from ~/.tommyq/wol.conf.
-    if [ -f "$HOME/.tommyq/wol.conf" ]; then
-        scp_to "$HOME/.tommyq/wol.conf" "/srv/tommyq/config/wol.conf"
+    if [ -f "$(tommyq_conf wol.conf)" ]; then
+        scp_to "$(tommyq_conf wol.conf)" "/srv/tommyq/config/wol.conf"
         ssh_exec "chmod 644 /srv/tommyq/config/wol.conf"
         echo "  wol.conf"
     else
@@ -367,8 +365,8 @@ if has_component cgi; then
     # wol.cgi starts on-demand services (iventoy, jdownloader, filezilla, calibre) through the
     # Portainer API, like docker_manager.py. It reuses ~/.tommyq/portainer.toml (holds
     # Portainer credentials — kept out of git, root-only on the router; lighttpd runs as root).
-    if [ -f "$HOME/.tommyq/portainer.toml" ]; then
-        scp_to "$HOME/.tommyq/portainer.toml" "/srv/tommyq/config/portainer.toml"
+    if [ -f "$(tommyq_conf portainer.toml)" ]; then
+        scp_to "$(tommyq_conf portainer.toml)" "/srv/tommyq/config/portainer.toml"
         ssh_exec "chmod 600 /srv/tommyq/config/portainer.toml"
         echo "  portainer.toml"
     else

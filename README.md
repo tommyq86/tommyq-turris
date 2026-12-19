@@ -89,6 +89,12 @@ Components:
   and the TurrisOS updater post-update hook `/etc/updater/hook_postupdate/60_tommyq.sh`)
 - `dashboard` — web dashboard (`/www/tommyq/`)
 - `cgi` — dashboard CGI to `/srv/tommyq/cgi/` (+ `~/.tommyq/wol.conf` → `/srv/tommyq/config/wol.conf`)
+
+**Config files on the workstation:** `deploy.sh` finds `backup.conf` (`~/.tommyq/turris/`), `wol.conf` (`~/.tommyq/bash/`) and
+`portainer.toml` (`~/.tommyq/python/`) through `tommyq_conf` and the old flat `~/.tommyq/<file>` too, and takes the NAS
+host name from `~/.tommyq/shared/hosts.toml` (role `nas`, else the old `config.toml`). The router side is unchanged
+(`/srv/tommyq/config/`). `lib/{config,hosts}.sh` are copies of tommyq-bash's `common/`: edit them there and run
+`tommyq-python/system/sync_vendored.py`.
 - `system` — DNS, kresd, dnsmasq, hosts, CA cert, kresd init script fix (restarts DNS services)
   (also installs the updater package list `tommyq.lua`, see *Updater: packages we add / remove*)
 
