@@ -62,6 +62,13 @@ This repo only installs the lighttpd modules the sport config relies on (via `de
 
 **Note:** DNS configuration is managed via Knot Resolver (`/etc/kresd/custom.conf`). Local domains (`*.tommyq.cz`) resolve to `192.168.2.1`.
 
+**LAN clients must use the router's DNS** (otherwise `*.tommyq.cz` resolves to Cloudflare and the connection leaves the LAN):
+the DHCP server hands out `192.168.2.1` only, and the firewall redirects every LAN DNS query to another resolver to the router
+(`Force-DNS-to-router`, UCI `firewall.force_dns`) and refuses DNS-over-TLS to the internet (`Block-DoT-from-LAN`). Google Home /
+Chromecast ask `8.8.8.8` by themselves; since 2026-12-19 the router answers them. Not deployed from this repo — manage it with
+`turris_manager firewall force-dns on|off|status` (tommyq-python). DoH (HTTPS) cannot be blocked: turn off *secure DNS* in the
+browser and *Private DNS* in Android. Check: `dig @8.8.8.8 file.tommyq.cz` must answer `192.168.2.1`.
+
 **Ad blocking** is done at the upstream resolver, not locally (the router is short on RAM): the active
 upstream profile is `resolver.common.forward_custom` — `52_dns4eu_noads` (DNS4EU "Protective + ad
 blocking", DNS-over-TLS, `noads.joindns4.eu`) when filtering is on, `00_odvr-cznic` (CZ.NIC, no
