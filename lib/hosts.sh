@@ -1,6 +1,6 @@
 # shellcheck shell=bash
 # Role -> host name lookup. Machine names are NOT stored in this repo: they live
-# in the [hosts] section of ~/.tommyq/config.toml, e.g.
+# in the [hosts] section of ~/.tommyq/shared/hosts.toml, e.g.
 #
 #   [hosts]
 #   router  = "my-router"

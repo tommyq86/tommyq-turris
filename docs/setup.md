@@ -25,7 +25,7 @@ Install root CA and certificates for local services:
 Copy configurations from `lighttpd/configs/` to `/etc/lighttpd/conf.d/`.
 
 ### 5. Wake-on-LAN for the NAS (dashboard CGI + loading screen)
-`deploy.sh cgi` installs `cgi/wol.cgi` and copies `~/.tommyq/wol.conf` (not in git) to
+`deploy.sh cgi` installs `cgi/wol.cgi` and copies `~/.tommyq/bash/wol.conf` (not in git) to
 `/srv/tommyq/config/wol.conf` on the router. The file needs the MAC and the address of the NAS, one `key=value`
 per line (the same file the `wol` helper on the desktop uses):
 
@@ -49,7 +49,7 @@ Setup SmartHome assistant:
 
 ### Configuration Backup
 The script `scripts/turris-backup.sh` handles automated backups of `/etc` and other important paths.
-It needs `/srv/tommyq/config/backup.conf` on the router (`NAS_SSH=user@host`); create `~/.tommyq/backup.conf` from
+It needs `/srv/tommyq/config/backup.conf` on the router (`NAS_SSH=user@host`); create `~/.tommyq/turris/backup.conf` from
 `scripts/backup.conf.example` and `deploy.sh scripts` installs it.
 
 ### Memory Monitoring

@@ -88,7 +88,7 @@ Components:
 - `scripts` — shell scripts to `/srv/tommyq/scripts/` (+ memory monitor, kresd-watchdog, new-device-alert, srv-mount-check cron,
   and the TurrisOS updater post-update hook `/etc/updater/hook_postupdate/60_tommyq.sh`)
 - `dashboard` — web dashboard (`/www/tommyq/`)
-- `cgi` — dashboard CGI to `/srv/tommyq/cgi/` (+ `~/.tommyq/wol.conf` → `/srv/tommyq/config/wol.conf`)
+- `cgi` — dashboard CGI to `/srv/tommyq/cgi/` (+ `~/.tommyq/bash/wol.conf` → `/srv/tommyq/config/wol.conf`)
 
 **Config files on the workstation:** `deploy.sh` finds `backup.conf` (`~/.tommyq/turris/`), `wol.conf` (`~/.tommyq/bash/`) and
 `portainer.toml` (`~/.tommyq/python/`) through `tommyq_conf` and the old flat `~/.tommyq/<file>` too, and takes the NAS
@@ -239,7 +239,7 @@ keeps polling and reloads when the service answers.
   `502` means Portainer is not up yet (the NAS has just booted); the page retries every 30 s.
 - **Idempotent:** an already running container / active stack answers `{"state": "running"}` and nothing is touched.
 - **Credentials:** the CGI logs in to Portainer with `/srv/tommyq/config/portainer.toml` (`[portainer]` url, username,
-  password, endpoint_id). `./deploy.sh cgi` copies it from `~/.tommyq/portainer.toml` — the same file `docker_manager.py`
+  password, endpoint_id). `./deploy.sh cgi` copies it from `~/.tommyq/python/portainer.toml` — the same file `docker_manager.py`
   uses — with mode `600` (lighttpd runs as root on the router). It is not in git. Anyone controlling the router can
   therefore control Docker on the NAS; that is the same trust level as the SSH keys the router already has.
 - **Restart policy:** on-demand containers use `restart: unless-stopped`, which is what you want — a container
@@ -266,7 +266,7 @@ in the Portainer **stack environment**, not in compose text — see *Stack envir
 - The packet goes to the **directed broadcast** `192.168.2.255`, not `255.255.255.255`: on
   the router the latter follows the default route and leaves via the WAN port (verified
   with `tcpdump`), so the NAS would never receive it.
-- Config `/srv/tommyq/config/wol.conf` (from `~/.tommyq/wol.conf`, not in git): same
+- Config `/srv/tommyq/config/wol.conf` (from `~/.tommyq/bash/wol.conf`, not in git): same
   `name=MAC` format as the `wol` helper on the desktop — `nas=aa:bb:cc:dd:ee:ff` (the NAS) and
   `nas_ip=<address>` are required; the MAC is used for `?wake`, the address for the status check.
   Optional keys: `nas_label`, `nas_broadcast`, `nas_alive_port`, `routing_ports`, `lan_cidr`, `start_<subdomain>`,
@@ -475,7 +475,7 @@ HTTP from the internet failed) and the disabled `webproxy-https` (`443` → `:34
 
 The NAS login is **not in the repo**: `turris-backup.sh` reads `NAS_SSH` (`user@host` or an ssh alias) and an
 optional `BACKUP_DIR` (relative to that user's home, default `turris-backup`) from
-`/srv/tommyq/config/backup.conf`. Create `~/.tommyq/backup.conf` from `scripts/backup.conf.example`;
+`/srv/tommyq/config/backup.conf`. Create `~/.tommyq/turris/backup.conf` from `scripts/backup.conf.example`;
 `deploy.sh scripts` installs it on the router (before the scripts, and aborts if neither exists). The
 trigger script keeps its last-run stamp in `$HOME/.turris-backup-last` (override with `LAST_BACKUP_FILE`).
 

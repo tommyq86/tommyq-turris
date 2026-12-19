@@ -1,4 +1,4 @@
-# Copy to ~/.tommyq/backup.conf (not in git). `deploy.sh scripts` installs it as
+# Copy to ~/.tommyq/turris/backup.conf (not in git). `deploy.sh scripts` installs it as
 # /srv/tommyq/config/backup.conf on the router, where turris-backup.sh reads it.
 # Plain shell `KEY=value` lines.
 

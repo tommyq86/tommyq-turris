@@ -36,7 +36,7 @@ EOF
 fi
 
 # Where the backups go is NOT in git: /srv/tommyq/config/backup.conf (deployed from
-# ~/.tommyq/backup.conf, see backup.conf.example) sets NAS_SSH (user@host or an ssh alias)
+# ~/.tommyq/turris/backup.conf, see backup.conf.example) sets NAS_SSH (user@host or an ssh alias)
 # and optionally BACKUP_DIR.
 CONF="${BACKUP_CONF:-/srv/tommyq/config/backup.conf}"
 [ -f "$CONF" ] && . "$CONF"

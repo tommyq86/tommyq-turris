@@ -32,7 +32,7 @@ and sport.tommyq.cz need nothing more; a second header from the CGI would make b
 reject the response (duplicate ACAO).
 
 Config: /srv/tommyq/config/wol.conf (override with $WOL_CONF), `key=value` lines
-in the same format as ~/.tommyq/wol.conf used by the `wol` helper:
+in the same format as ~/.tommyq/bash/wol.conf used by the `wol` helper:
 
   nas=aa:bb:cc:dd:ee:ff     # required for ?wake (MAC of the NAS)
   nas_ip=192.168.2.4        # required: address of the NAS
@@ -44,7 +44,7 @@ in the same format as ~/.tommyq/wol.conf used by the `wol` helper:
   start_<svc>=container:<name> | stack:<name>
                             # on-demand services (allowlist for ?start=<svc>, <svc> = the
                             # subdomain). Defaults: iventoy, jdownloader, filezilla, calibre.
-  portainer_conf=/srv/tommyq/config/portainer.toml   # default; copy of ~/.tommyq/portainer.toml
+  portainer_conf=/srv/tommyq/config/portainer.toml   # default; copy of ~/.tommyq/python/portainer.toml
                             # ([portainer] url / username / password / endpoint_id)
 
 Unknown keys (e.g. `desktop=…`, `INTERFACE=…`) are ignored.

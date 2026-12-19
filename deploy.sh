@@ -264,7 +264,7 @@ if has_component scripts; then
     ensure_dir "/srv/tommyq/scripts/"
 
     # turris-backup.sh reads the NAS login (NAS_SSH, optional BACKUP_DIR) from backup.conf on
-    # the router. Not in git: deployed from ~/.tommyq/backup.conf (see scripts/backup.conf.example).
+    # the router. Not in git: deployed from ~/.tommyq/turris/backup.conf (see scripts/backup.conf.example).
     # Done BEFORE the scripts so the new script never runs without its config.
     ensure_dir "/srv/tommyq/config/"
     if [ -f "$(tommyq_conf backup.conf)" ]; then
@@ -272,8 +272,8 @@ if has_component scripts; then
         ssh_exec "chmod 600 /srv/tommyq/config/backup.conf"
         echo "  backup.conf"
     elif ! ssh_exec "test -f /srv/tommyq/config/backup.conf"; then
-        echo "  ✗ ~/.tommyq/backup.conf not found and none on the router — turris-backup.sh would fail" >&2
-        echo "    (copy scripts/backup.conf.example to ~/.tommyq/backup.conf and edit it)" >&2
+        echo "  ✗ ~/.tommyq/turris/backup.conf not found and none on the router — turris-backup.sh would fail" >&2
+        echo "    (copy scripts/backup.conf.example to ~/.tommyq/turris/backup.conf and edit it)" >&2
         exit 1
     fi
 
@@ -354,23 +354,23 @@ if has_component cgi; then
         ssh_exec "chmod +x /srv/tommyq/cgi/$filename"
     done
     # wol.cgi reads the MAC and address of the NAS (nas=, nas_ip=) from wol.conf — same
-    # `name=MAC` format as the `wol` helper. Kept out of git: deployed from ~/.tommyq/wol.conf.
+    # `name=MAC` format as the `wol` helper. Kept out of git: deployed from ~/.tommyq/bash/wol.conf.
     if [ -f "$(tommyq_conf wol.conf)" ]; then
         scp_to "$(tommyq_conf wol.conf)" "/srv/tommyq/config/wol.conf"
         ssh_exec "chmod 644 /srv/tommyq/config/wol.conf"
         echo "  wol.conf"
     else
-        echo "  ! ~/.tommyq/wol.conf not found — wol.cgi can't wake the NAS until it is deployed"
+        echo "  ! ~/.tommyq/bash/wol.conf not found — wol.cgi can't wake the NAS until it is deployed"
     fi
     # wol.cgi starts on-demand services (iventoy, jdownloader, filezilla, calibre) through the
-    # Portainer API, like docker_manager.py. It reuses ~/.tommyq/portainer.toml (holds
+    # Portainer API, like docker_manager.py. It reuses ~/.tommyq/python/portainer.toml (holds
     # Portainer credentials — kept out of git, root-only on the router; lighttpd runs as root).
     if [ -f "$(tommyq_conf portainer.toml)" ]; then
         scp_to "$(tommyq_conf portainer.toml)" "/srv/tommyq/config/portainer.toml"
         ssh_exec "chmod 600 /srv/tommyq/config/portainer.toml"
         echo "  portainer.toml"
     else
-        echo "  ! ~/.tommyq/portainer.toml not found — wol.cgi can't start on-demand services until it is deployed"
+        echo "  ! ~/.tommyq/python/portainer.toml not found — wol.cgi can't start on-demand services until it is deployed"
     fi
     echo "  ✓ CGI deployed"
     echo ""
