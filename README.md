@@ -99,8 +99,8 @@ Components:
 
 **Config files on the workstation:** `deploy.sh` finds `backup.conf` (`~/.tommyq/turris/`), `wol.conf` (`~/.tommyq/bash/`) and
 `portainer.toml` (`~/.tommyq/python/`) through `tommyq_conf` and the old flat `~/.tommyq/<file>` too, and takes the NAS
-host name from `~/.tommyq/shared/hosts.toml` (role `nas`, else the old `config.toml`). The router side is unchanged
-(`/srv/tommyq/config/`). `lib/{config,hosts}.sh` are copies of tommyq-bash's `common/`: edit them there and run
+host name from `~/.tommyq/shared/hosts.toml` (role `nas`, else the old `config.toml`). The router side stays flat:
+everything lives in `/srv/tommyq/config/`, and `/root/.tommyq` is a symlink to it (created by tommyq-sport's `deploy.sh`). `lib/{config,hosts}.sh` are copies of tommyq-bash's `common/`: edit them there and run
 `tommyq-python/system/sync_vendored.py`.
 - `system` — DNS, kresd, dnsmasq, hosts, CA cert, kresd init script fix (restarts DNS services)
   (also installs the updater package list `tommyq.lua`, see *Updater: packages we add / remove*)
