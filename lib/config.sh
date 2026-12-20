@@ -33,6 +33,7 @@ declare -gA TOMMYQ_LAYOUT=(
     [karton-deb.conf]=bash
     [backup.conf]=turris
 )
+declare -ga TOMMYQ_VAR_ITEMS=('venv' 'cache' 'logs' 'locks' 'backups' 'sport-staging' 'mb_final_processed_files.txt' 'metacycle_synced.txt' 'download_ftp*')
 # --- /LAYOUT ---
 
 tommyq_home() { printf '%s\n' "${TOMMYQ_HOME:-$HOME/.tommyq}"; }
@@ -49,6 +50,21 @@ tommyq_conf() {
         printf '%s\n' "$base/$name"
     else
         printf '%s\n' "$base/$owner/$name"
+    fi
+}
+
+# Runtime state (venv, cache, logs, locks, backups, queues) lives in ~/.tommyq/var/. Path of item $1[/rest]:
+# the new place, unless the item still sits flat in ~/.tommyq/ and has not been moved yet (TOMMYQ_VAR_ITEMS,
+# generated above, lists what belongs there; python3 tommyq-python/system/config_layout.py var moves it).
+#   tommyq_var venv            tommyq_var cache/x.json
+tommyq_var() {
+    local rel="${1:-}" base first
+    base="$(tommyq_home)"
+    first="${rel%%/*}"
+    if [[ -e "$base/$first" && ! -e "$base/var/$first" ]]; then
+        printf '%s\n' "$base/$rel"
+    else
+        printf '%s\n' "$base/var/$rel"
     fi
 }
 
