@@ -31,6 +31,7 @@ declare -gA TOMMYQ_LAYOUT=(
     [install.conf]=bash
     [host-status.conf]=bash
     [karton-deb.conf]=bash
+    [maps.conf]=docker
     [backup.conf]=turris
 )
 declare -ga TOMMYQ_VAR_ITEMS=('venv' 'cache' 'logs' 'locks' 'backups' 'sport-staging' 'mb_final_processed_files.txt' 'metacycle_synced.txt' 'download_ftp*')
