@@ -10,7 +10,6 @@ address=/radarr.example.com/192.168.1.1
 address=/sonarr.example.com/192.168.1.1
 address=/lidarr.example.com/192.168.1.1
 address=/seerr.example.com/192.168.1.1
-address=/prowlarr.example.com/192.168.1.1
 address=/filezilla.example.com/192.168.1.1
 address=/jdownloader.example.com/192.168.1.1
 address=/qbittorrent.example.com/192.168.1.1

@@ -171,7 +171,6 @@ All services are available via HTTPS with Cloudflare Origin CA certificate:
 - `https://actual.tommyq.cz` - Accounting
 - `https://grocy.tommyq.cz` - Grocy (household / stock management, NAS port 9111)
 - `https://dozzle.tommyq.cz` - Docker logs viewer
-- `https://prowlarr.tommyq.cz` - Indexer management
 - `https://holyarrs.tommyq.cz` - HollyArrs (the NAS, port 6262)
 - `https://calibre.tommyq.cz` - Calibre-Web (e-knihy, port 8083)
 - `https://audiobookshelf.tommyq.cz` - Audiobookshelf (audioknihy, port 13378)
@@ -192,7 +191,7 @@ All services are available via HTTPS with Cloudflare Origin CA certificate:
 HollyArrs replaced the *arr stack: Radarr, Sonarr, Lidarr and Seerr (containers, lighttpd proxies and tiles) were
 removed 2026-12-15. The **Download Station** tile is *commented out* in `www/index.html` (`Download Station skryta`);
 to bring it back, delete its `<!--` / `-->` lines and `./deploy.sh dashboard` (its `download.` proxy still exists).
-Prowlarr stays (HollyArrs does not replace it). iVentoy is in *Management*, HollyArrs in *Media*.
+Prowlarr and FlareSolverr were removed 2026-12-23 (HolyArrs searches the sites directly). iVentoy is in *Management*, HollyArrs in *Media*.
 
 ## Wake-on-LAN (the NAS) and the loading screen
 
