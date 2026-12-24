@@ -69,6 +69,19 @@ Chromecast ask `8.8.8.8` by themselves; since 2026-12-19 the router answers them
 `turris_manager firewall force-dns on|off|status` (tommyq-python). DoH (HTTPS) cannot be blocked: turn off *secure DNS* in the
 browser and *Private DNS* in Android. Check: `dig @8.8.8.8 file.tommyq.cz` must answer `192.168.2.1`.
 
+**VPN clients** (OpenVPN server of TurrisOS, `10.111.111.0/24`, UDP 1194) get the same treatment by what the server pushes
+(`openvpn.server_turris.push` in UCI, not deployed from this repo): `route 192.168.2.0 255.255.255.0`,
+`dhcp-option DNS 10.111.111.1` and `dhcp-option DOMAIN tommyq.cz`. The client asks the router for `*.tommyq.cz`
+(→ `192.168.2.1`, through the tunnel) and keeps its own DNS for everything else — a split DNS, so `*.tommyq.cz` no longer
+goes through Cloudflare from the VPN (2026-12-24; before, the push was the route only and e.g. *panther* resolved
+`audiobookshelf.tommyq.cz` over `8.8.8.8` to Cloudflare). NetworkManager's OpenVPN plugin (Linux, systemd-resolved) applies it by itself;
+check with `resolvectl status tun0` (DNS `10.111.111.1`, domain `tommyq.cz`) and `resolvectl query x.tommyq.cz`. The change needs a
+new connection (`/etc/init.d/openvpn restart` on the router disconnects the clients for ~1–2 min). Revert:
+`uci del_list openvpn.server_turris.push='dhcp-option DNS 10.111.111.1'` (same for `DOMAIN`), `uci commit openvpn`, restart.
+Behind the tunnel lighttpd sees the clients as `10.111.111.x`, not as LAN: `wol.cgi` (LAN only) answers 403 and the sport
+admin-by-network does not apply (same as before, when they arrived from Cloudflare); add `10.111.111.0/24` to `lan_cidr`
+(`wol.conf`) and to the networks of `accounts.json` if the VPN should count as home.
+
 **Ad blocking** is done at the upstream resolver, not locally (the router is short on RAM): the active
 upstream profile is `resolver.common.forward_custom` — `52_dns4eu_noads` (DNS4EU "Protective + ad
 blocking", DNS-over-TLS, `noads.joindns4.eu`) when filtering is on, `00_odvr-cznic` (CZ.NIC, no
