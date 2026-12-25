@@ -306,7 +306,10 @@ What the router does for it:
   of the whole ISO. Without streaming lighttpd buffers it in `server.upload-dirs` = `/tmp`, a ~240 MB tmpfs in RAM,
   and the upload fails after a few percent (`write() temp-file /tmp/lighttpd-upload-… failed: No space left on
   device` in `/var/log/lighttpd/error.log`). Verified with a 600 MB upload: ~19 MB/s, `/tmp` unchanged.
-  Any other vhost that takes large uploads needs the same setting.
+  Any other vhost that takes large *uploads* needs the same setting; **downloads** are covered for every `*.tommyq.cz`
+  vhost except sport by one block in `99-tommyq-00-base.conf` (`server.stream-response-body = 2`): without it lighttpd buffers the
+  whole response in the same `/tmp`, and a download of ~150 MB or more broke (audiobook download from audiobookshelf,
+  2026-12-25: `write() temp-file … No space left on device`). Verified with a temporary vhost that sent 400 MB through the proxy.
 - **DHCP:** iVentoy runs as ProxyDHCP next to the router's DHCP server. The router must **not** send DHCP options
   66/67 (`dhcp.lan.dhcp_option` is only `6,192.168.2.1`; the old `66,192.168.2.4` / `67,netboot.xyz.kpxe` were
   removed). PXE clients get their IP from the router and the boot file from iVentoy, only while the stack runs.
